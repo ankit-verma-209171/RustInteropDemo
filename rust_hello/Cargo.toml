@@ -1,0 +1,12 @@
+[package]
+name = "rust_hello"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+# cdylib = produce a .so shared library that Android can load
+crate-type = ["cdylib"]
+
+[dependencies]
+# JNI bindings for Rust — lets us define functions callable from Java/Kotlin
+jni = { version = "0.21", features = ["invocation"] }
