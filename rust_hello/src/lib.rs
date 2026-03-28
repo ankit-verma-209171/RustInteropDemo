@@ -22,7 +22,7 @@ pub extern "system" fn Java_com_codeitsolo_rustiteropdemo_RustBridge_helloFromRu
     env: JNIEnv,
     _class: JClass,
 ) -> jstring {
-    let greeting = "Hello from Rust! 🦀";
+    let greeting = "Hello from Rust!!! 🦀";
 
     // Convert the Rust &str into a Java/Kotlin String via JNI
     let output = env

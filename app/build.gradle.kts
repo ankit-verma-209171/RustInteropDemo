@@ -39,6 +39,50 @@ android {
     }
 }
 
+// ---------- Rust library build (auto-runs before Android build) ----------
+
+// Find the NDK inside the SDK directory
+val sdkDir: String? = providers.gradleProperty("sdk.dir")
+    .orElse(providers.environmentVariable("ANDROID_HOME"))
+    .orElse(providers.provider { "${System.getProperty("user.home")}/Library/Android/sdk" })
+    .get()
+val ndkVersions = file("$sdkDir/ndk").listFiles()?.sortedDescending() ?: emptyList()
+val ndkDir = ndkVersions.firstOrNull()?.absolutePath
+    ?: error("Android NDK not found in $sdkDir/ndk/ — install it via SDK Manager")
+
+val buildRustLibrary by tasks.registering(Exec::class) {
+    description = "Builds the Rust library for Android using cargo-ndk"
+    group = "rust"
+
+    val cargoPath = "${System.getProperty("user.home")}/.cargo/bin/cargo"
+    val rustSrcDir = rootProject.layout.projectDirectory.dir("rust_hello")
+    val jniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
+
+    workingDir = rustSrcDir.asFile
+
+    commandLine(
+        cargoPath, "ndk",
+        "-t", "arm64-v8a",
+        "-t", "x86_64",
+        "-o", jniLibsDir.asFile.absolutePath,
+        "build", "--release"
+    )
+
+    environment("ANDROID_NDK_HOME", ndkDir)
+
+    // Gradle incremental build support:
+    // only re-run if Rust source files change
+    inputs.dir(rustSrcDir.dir("src"))
+    inputs.file(rustSrcDir.file("Cargo.toml"))
+    outputs.dir(jniLibsDir)
+}
+
+tasks.named("preBuild") {
+    dependsOn(buildRustLibrary)
+}
+
+// -------------------------------------------------------------------------
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
