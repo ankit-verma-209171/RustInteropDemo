@@ -4,9 +4,9 @@ An Android app that demonstrates Rust ↔ Kotlin interop via JNI, featuring a li
 
 ## 📸 Demo
 
-| Idle | Racing | Result |
-|------|--------|--------|
-| Two cards showing Kotlin (JVM) and Rust (Native) | Spinners animate as both count concurrently | Winner displayed with speedup multiplier |
+<p align="center">
+  <img src="screenshots/screenshot.png" width="300" alt="JVM vs Rust benchmark result" />
+</p>
 
 ## 🏗️ Architecture
 
