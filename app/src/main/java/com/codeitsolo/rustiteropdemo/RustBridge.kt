@@ -6,8 +6,7 @@ package com.codeitsolo.rustiteropdemo
  * How it works:
  * 1. [System.loadLibrary] loads `librust_hello.so` from `jniLibs/{abi}/`
  * 2. The `external` keyword tells the JVM this function is implemented in native code
- * 3. At runtime, JNI matches [helloFromRust] to the Rust function
- *    `Java_com_codeitsolo_rustiteropdemo_RustBridge_helloFromRust` by name
+ * 3. At runtime, JNI matches functions to the Rust implementations by name
  */
 object RustBridge {
 
@@ -22,4 +21,11 @@ object RustBridge {
      * The actual implementation is in `rust_hello/src/lib.rs`.
      */
     external fun helloFromRust(): String
+
+    /**
+     * Counts from 0 to 1 billion in Rust and returns elapsed time in milliseconds.
+     *
+     * The actual implementation is in `rust_hello/src/lib.rs`.
+     */
+    external fun countToBillion(): Long
 }

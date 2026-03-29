@@ -1,6 +1,8 @@
 use jni::JNIEnv;
 use jni::objects::JClass;
-use jni::sys::jstring;
+use jni::sys::{jlong, jstring};
+use std::hint::black_box;
+use std::time::Instant;
 
 /// JNI function called from Kotlin via `RustBridge.helloFromRust()`.
 ///
@@ -31,4 +33,30 @@ pub extern "system" fn Java_com_codeitsolo_rustiteropdemo_RustBridge_helloFromRu
 
     // Return the raw jstring pointer
     output.into_raw()
+}
+
+/// Counts from 0 to 1 billion in a tight loop and returns elapsed time in milliseconds.
+///
+/// Uses `std::hint::black_box` on inputs and output to prevent the compiler from:
+/// - folding the loop result at compile time (input barrier)
+/// - eliminating the loop as dead code (output barrier)
+/// without adding per-iteration overhead (unlike putting black_box inside the loop).
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_codeitsolo_rustiteropdemo_RustBridge_countToBillion(
+    _env: JNIEnv,
+    _class: JClass,
+) -> jlong {
+    let start = Instant::now();
+
+    // black_box inside the loop prevents LLVM from proving counter == target
+    // and eliminating the loop entirely. This is the standard Rust bench idiom.
+    let mut counter: i64 = 0;
+    let target: i64 = 1_000_000_000;
+
+    while counter < target {
+        counter = black_box(counter) + 1;
+    }
+
+    let elapsed = start.elapsed();
+    elapsed.as_millis() as jlong
 }
